@@ -24,6 +24,8 @@ def detect_board(model_path: Path = MODEL_PATH) -> str:
         return "pi5"
     if "Zero 2" in model:
         return "zero2w"
+    if "Raspberry Pi 4 Model B" in model:
+        return "pi4B"
 
     raise RuntimeError(f"Unsupported board: {model!r}")
 

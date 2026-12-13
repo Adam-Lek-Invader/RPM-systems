@@ -1,5 +1,5 @@
 import config as cfg
-import os
+import os, time
 from gpiozero import LED
 
 def main(argv=None) -> None:
@@ -11,7 +11,7 @@ def main(argv=None) -> None:
     bin_cnt = [0,0,0]
     leds = [LED(config.leds[i]) for i in range(3)]
     while True:
-        os.sleep(0.5)
+        time.sleep(0.5)
         cnt += 1
         bin_cnt[2] = cnt % 2
         bin_cnt[1] = (cnt // 2) % 2
