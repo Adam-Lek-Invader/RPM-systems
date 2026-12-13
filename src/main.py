@@ -13,7 +13,7 @@ def main(argv=None) -> None:
     bin_cnt = [0,0,0]
     leds = [LED(config.leds[i]) for i in range(3)]
     while True:
-        time.sleep(0.5)
+        time.sleep(2)
         cnt += 1
         bin_cnt[2] = cnt % 2
         bin_cnt[1] = (cnt // 2) % 2
@@ -25,18 +25,16 @@ def main(argv=None) -> None:
                 leds[i].off()
 
         # get RPI stats
-        try:
-            cpu_temp = get_RPI_temperature()
-            print("TEMP ===")
-            print(cpu_temp)
-            cpu_freq = get_cpu_frequency()
-            print("FREQ ===")
-            print(cpu_freq)
-            cpu_usage = get_cpu_percentage()
-            print("USAGE ===")
-            print(cpu_usage)
-        except RuntimeError as e:
-            print(e)
+        cpu_temp = get_RPI_temperature()
+        print("TEMP ===")
+        print(cpu_temp)
+        cpu_freq = get_cpu_frequency()
+        print("FREQ ===")
+        print(cpu_freq)
+        cpu_usage = get_cpu_percentage()
+        print("USAGE ===")
+        print(cpu_usage)
+
 
 if __name__ == "__main__":
     main()

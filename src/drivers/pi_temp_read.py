@@ -1,9 +1,8 @@
 import psutil
-from pyparsing import Dict
 
-def get_RPI_temperature() -> Dict[str, float]:
+def get_RPI_temperature() -> dict[str, float]:
     try:
         temps = psutil.sensors_temperatures()
-        return temps
+        return dict( (name, temp.current) for name, temp_list in temps.items() for temp in temp_list )
     except Exception as e:
         raise RuntimeError(f"Error reading Raspberry Pi temperature: {e}")
