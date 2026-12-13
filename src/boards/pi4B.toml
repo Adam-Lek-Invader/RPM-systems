@@ -1,0 +1,6 @@
+# Raspberry PI 4 model B
+
+[3LEDS]
+led0 = 17
+led1 = 27
+led2 = 22
