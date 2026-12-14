@@ -33,7 +33,7 @@ def detect_board(model_path: Path = MODEL_PATH) -> str:
 def load_config() -> Config:
     board = detect_board()
     try:
-        text = Path(f"boards/{board}.toml").read_text()
+        text = Path(f"src/boards/{board}.toml").read_text()
     except FileNotFoundError:
         raise RuntimeError(f"No config file for board {board!r}") from None
     d = tomllib.loads(text)

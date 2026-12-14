@@ -15,44 +15,54 @@ if ! command -v python3 &> /dev/null; then  // Check if python3 command exists
     exit 1
 fi
 
-echo "[1/4] Checking Python..."
+echo "[1/5] Checking Python..."
 python3 --version
 
 # Check and install venv support
 if ! python3 -m venv --help &> /dev/null; then
-    echo "[2/4] Installing Python venv support..."
+    echo "[2/5] Installing Python venv support..."
     sudo apt update
     sudo apt install -y python3-venv python3-pip
 else
-    echo "[2/4] Python venv is available."
+    echo "[2/5] Python venv is available."
+fi
+
+# install HW dependencies
+sudo apt install -y \
+    python3-dev \
+    swig \
+    liblgpio-dev \
+    python3-lgpio \
+    python3-gpiozero
+
+if ! uv --version &> /dev/null; then
+    echo "[3/5] Installing uv..."
+    wget -qO- https://astral.sh/uv/install.sh | sh
+    source ~/.bashrc
+    if ! uv --version &> /dev/null; then
+        echo "ERROR: uv installation or path failed. PLESAE restart the shell and run setup.sh again."
+        exit 1
+    fi
+else
+    echo "[3/5] uv is already installed."
 fi
 
 # Create virtual environment if necessary
-if [ ! -d ".venv" ]; then
-    echo "[3/4] Creating virtual environment..."
-    python3 -m venv .venv
+if [ ! -f "pyproject.toml" ]; then
+    echo "[4/5] Initializing uv project..."
+    uv init --bare
 else
-    echo "[3/4] Virtual environment already exists."
+    echo "[4/5] Existing pyproject.toml found. Skipping initialization."
 fi
 
-# Activate virtual environment
-source .venv/bin/activate
-
-# Upgrade pip
-echo "[4/4] Updating pip..."
-python -m pip install --upgrade pip
+if ! grep -q '^export GPIOZERO_PIN_FACTORY=lgpio$' ~/.bashrc; then
+    echo 'export GPIOZERO_PIN_FACTORY=lgpio' >> ~/.bashrc
+fi
 
 # Install requirements
-if [ -f "setup/requirements.txt" ]; then
-    echo "Installing requirements..."
-    python -m pip install -r setup/requirements.txt
-else
-    echo "WARNING: setup/requirements.txt not found."
-fi
+uv sync
+
 
 echo "=================================="
 echo " Setup completed successfully!"
 echo "=================================="
-
-echo "Activate your environment using:"
-echo "source .venv/bin/activate"
