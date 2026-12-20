@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My Stats Site</title>
+  <link rel="stylesheet" href="{{ url_for('static', path='style.css') }}">
+</head>
+<body>
+  <h1>My Stats Site</h1>
+
+
+  <p class="message" id="upper_message">{{ message if message else "" }}</p>
+
+
+  <!-- DATA OUT: statistics from data.get_statistics() -->
+  <section class="stats-class", id="stats-box" data-interval="{{ refresh_interval.val }}">
+     <!-- (data- is a standard html thing) data-interval in milliseconds -->
+    {% for stat in stats %}
+      <div class="stat">
+        <span class="stat-label">{{ stat.label }}</span>
+        <span class="stat-value">{{ stat.value }} {{ stat.unit }}</span>
+      </div>
+    {% endfor %}
+  </section>
+
+  <script>
+    async function refreshStats() {
+        try {
+        const res = await fetch("/api/statistics");
+        const stats = await res.json();
+        document.getElementById("stats-box").replaceChildren(...stats.map(s => {
+            const row = document.createElement("div");
+            row.className = "stat";
+            const label = document.createElement("span");
+            label.className = "stat-label";
+            label.textContent = s.label;
+            const value = document.createElement("span");
+            value.className = "stat-value";
+            value.textContent = `${s.value} ${s.unit ?? ""}`;
+            row.append(label, value);
+            return row;
+        }));
+        } catch (e) {
+            console.error("refreshStats failed:", e);
+        }
+    }
+    intervalMs = Number(document.getElementById("stats-box").dataset.interval);
+    if (intervalMs > 0) {
+        setInterval(refreshStats, intervalMs);
+    }
+    </script>
+
+  <!-- DATA IN: controls from data.get_controls(), sent to data.apply_controls() -->
+  <form method="post" action="/controls">
+
+    {% for c in controls %}
+      <label>{{ c.label }}
+        {% if c.type == "select" %}
+          <select name="{{ c.name }}">
+            {% for option in c.options %}
+              <option value="{{ option }}" {% if option == c.value %}selected{% endif %}>{{ option }}</option>
+            {% endfor %}
+          </select>
+        {% else %}
+          <input type="{{ c.type }}" name="{{ c.name }}" value="{{ c.value }}" id="{{ c.name }}">
+        {% endif %}
+      </label>
+    {% endfor %}
+
+      
+    <button type="submit">Upload to uComp</button>
+  </form>
+
+  <script>
+    document.getElementById("LEDControl").addEventListener("change", async function() {
+        const ledControl = document.getElementById("LEDControl");
+        let value = parseInt( this.value );
+        let formData = new FormData();
+        formData.append("LEDControl", value);
+
+        let response = await fetch("/controls",{
+          method: "POST",
+          body: formData
+        })
+        
+        let data = await response.json();
+        document.getElementById("upper_message").textContent = data.message;
+
+    });
+
+  </script>
+
+
+  <p><a href="{{ other_site_url }}" target="_blank" rel="noopener">Visit my other site</a></p>
+</body>
+</html>

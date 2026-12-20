@@ -7,4 +7,5 @@ dependencies = [
     "lgpio>=0.2.2.0",
     "numpy>=2.5.5",
     "psutil>=7.2.2",
+    "uvicorn[standard]>=0.57.0",
 ]
