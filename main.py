@@ -46,7 +46,7 @@ async def home(request: Request, message: str = ""):
         {
             "stats": get_stats(),
             "controls": [{"name": "LEDControl", "label": "LED Control", "type": "number", "min": 0, "max": 7, "value": 0}],
-            #"other_site_url": OTHER_SITE_URL,
+            "other_site_url": "/bee-monitoring-stream",
             "message": message,
             "refresh_interval": {"val": REFRESH_INTERVAL},  # seconds
         },

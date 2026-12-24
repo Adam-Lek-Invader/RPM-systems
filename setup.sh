@@ -2,8 +2,26 @@
 
 set -e  # Exit immediately if a command exits with a non-zero status
 
+if [ -n "$SUDO_USER" ]; then
+    ACTUAL_USER="$SUDO_USER"
+    USER_HOME=$(getent passwd "$ACTUAL_USER" | cut -d: -f6)
+else
+    ACTUAL_USER="$(whoami)"
+    USER_HOME="$HOME"
+fi
+
 # Move to the directory containing this script
-cd "$(dirname "$0")"
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+cd "$SCRIPT_DIR"
+
+# If executed with sudo, rerun the Python setup as the actual user
+if [ "$(id -u)" -eq 0 ] && [ -n "$SUDO_USER" ]; then
+    echo "Switching to user $ACTUAL_USER..."
+    exec sudo -u "$ACTUAL_USER" \
+        env HOME="$USER_HOME" \
+        PATH="$USER_HOME/.local/bin:$USER_HOME/.cargo/bin:$PATH" \
+        bash "$SCRIPT_DIR/$(basename "$0")"
+fi
 
 echo "=================================="
 echo " Python project setup"
@@ -38,12 +56,12 @@ sudo apt install -y \
 export PATH="$HOME/.local/bin:$HOME/.cargo/bin:$PATH"
 if ! uv --version &> /dev/null; then
     echo "[3/5] Installing uv..."
-    sudo -u $SUDO_USER wget -O- https://astral.sh/uv/install.sh | sh
+    sudo -u $ACTUAL_USER env HOME=$USER_HOME wget -O- https://astral.sh/uv/install.sh | sh
     if ! grep -qF 'export PATH="$HOME/.local/bin:$PATH"' ~/.bashrc; then
         echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.bashrc
     fi
     export PATH="$HOME/.local/bin:$HOME/.cargo/bin:$PATH"
-    source ~/.bashrc
+    source $USER_HOME/.bashrc
     if ! uv --version &> /dev/null; then
         echo "ERROR: uv installation or path failed. PLESAE restart the shell and run setup.sh again."
         exit 1

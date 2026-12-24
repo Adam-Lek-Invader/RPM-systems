@@ -40,6 +40,6 @@ def load_config() -> Config:
     d = tomllib.loads(text)
     return Config(
         board=board,
-        camera_encoder=d["CameraEncoder"]["encoder"],
+        camera_encoder=d["CameraStream"]["encoder"],
         leds=tuple( [d["3LEDS"][f"led{i}"] for i in range(3)] )
     )
