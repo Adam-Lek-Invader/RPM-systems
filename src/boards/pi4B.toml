@@ -4,3 +4,6 @@
 led0 = 17
 led1 = 27
 led2 = 22
+
+[CameraStream]
+encoder = "hw_mjpeg_accel"  # "hw_mjpeg_accel" if has MJPEGEncoder(), "cpu_mjpeg" (JpegEncoder) to run on CPU

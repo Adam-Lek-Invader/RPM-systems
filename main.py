@@ -1,16 +1,35 @@
-import os
-from urllib.parse import quote
+from contextlib import asynccontextmanager
+import os, asyncio
  
 from fastapi import FastAPI, Request
-from fastapi.responses import RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
+from fastapi.responses import StreamingResponse
  
-from src.app_loop import get_stats, write_diodes
+from src.app_loop import get_stats, write_diodes, config
+from src.drivers.pi_video_stream import FrameBuffer, Camera_wrapper
+
  
 #uv run fastapi run main.py
 
-app = FastAPI(title="My Stats Site")
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    """FastAPI lifespan context manager."""
+    # app.state is a namespace for storing arbitrary data that can be accessed throughout the application.
+    # Initialize the FrameBuffer and store it in app.state
+    
+    #setup
+    app.state.cam_output = FrameBuffer(asyncio.get_running_loop())    #shared buff for the camera frames
+    app.state.camera = Camera_wrapper(app.state.cam_output, config.camera_encoder) #init the camera with access to the shared buffer
+
+    try:
+        #loop
+        yield   # This is where the application runs. After this point, the cleanup code will execute.
+    finally:
+        #after loop
+        app.state.camera.stop()
+
+app = FastAPI(title="My Stats Site", lifespan=lifespan)
 app.mount("/static", StaticFiles(directory="src/web"), name="static")
 templates = Jinja2Templates(directory="src/web")
  
@@ -33,18 +52,24 @@ async def home(request: Request, message: str = ""):
         },
     )
  
+# creates a site
 @app.get("/bee-monitoring-stream")
 async def bee_monitoring_stream(request: Request):
     return templates.TemplateResponse(
         request,
         "bee_monitoring_stream.html",
         {
-            "stats": get_stats(),
-            "controls": [{"name": "LEDControl", "label": "LED Control", "type": "number", "min": 0, "max": 7, "value": 0}],
-            #"other_site_url": OTHER_SITE_URL,
             "message": "",
             "refresh_interval": {"val": REFRESH_INTERVAL},  # seconds
         },
+    )
+
+@app.get("/video-stream")
+async def video_stream():
+    return StreamingResponse(
+        app.state.camera.get_video_stream(),
+        media_type="multipart/x-mixed-replace; boundary=frame",
+        headers={"Cache-Control": "no-store"},  #disable caching to ensure the latest frame is always fetched
     )
  
 @app.post("/controls")

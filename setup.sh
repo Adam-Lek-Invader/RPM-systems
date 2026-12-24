@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 
-set -e  // Exit immediately if a command exits with a non-zero status
+set -e  # Exit immediately if a command exits with a non-zero status
 
 # Move to the directory containing this script
 cd "$(dirname "$0")"
@@ -10,7 +10,7 @@ echo " Python project setup"
 echo "=================================="
 
 # Check Python
-if ! command -v python3 &> /dev/null; then  // Check if python3 command exists
+if ! command -v python3 &> /dev/null; then  # Check if python3 command exists
     echo "ERROR: Python 3 is not installed."
     exit 1
 fi
@@ -31,13 +31,18 @@ fi
 sudo apt install -y \
     python3-dev \
     swig \
-    liblgpio-dev \
-    python3-lgpio \
-    python3-gpiozero
+    liblgpio-dev #\
+    #python3-lgpio \
+    #python3-gpiozero
 
+export PATH="$HOME/.local/bin:$HOME/.cargo/bin:$PATH"
 if ! uv --version &> /dev/null; then
     echo "[3/5] Installing uv..."
-    wget -qO- https://astral.sh/uv/install.sh | sh
+    sudo -u $SUDO_USER wget -O- https://astral.sh/uv/install.sh | sh
+    if ! grep -qF 'export PATH="$HOME/.local/bin:$PATH"' ~/.bashrc; then
+        echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.bashrc
+    fi
+    export PATH="$HOME/.local/bin:$HOME/.cargo/bin:$PATH"
     source ~/.bashrc
     if ! uv --version &> /dev/null; then
         echo "ERROR: uv installation or path failed. PLESAE restart the shell and run setup.sh again."
@@ -60,6 +65,7 @@ if ! grep -q '^export GPIOZERO_PIN_FACTORY=lgpio$' ~/.bashrc; then
 fi
 
 # Install requirements
+uv venv --system-site-packages
 uv sync
 
 

@@ -13,6 +13,7 @@ class Config:
     #spi_speed_hz: int
     #cam_size: tuple[int, int]
     #cam_fps: int
+    camera_encoder: str
     leds: tuple[int, int, int]
 
 def detect_board(model_path: Path = MODEL_PATH) -> str:
@@ -39,5 +40,6 @@ def load_config() -> Config:
     d = tomllib.loads(text)
     return Config(
         board=board,
+        camera_encoder=d["CameraEncoder"]["encoder"],
         leds=tuple( [d["3LEDS"][f"led{i}"] for i in range(3)] )
     )
